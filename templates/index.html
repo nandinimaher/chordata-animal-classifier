@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Chordata Animal Classifier</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 40px 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(
+                135deg,
+                #dff7e7,
+                #dbeafe
+            );
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            margin: auto;
+            padding: 35px;
+            background: white;
+            border-radius: 22px;
+            box-shadow: 0 12px 35px
+                rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+            color: #14532d;
+        }
+
+        .subtitle {
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        .category-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .category {
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: bold;
+        }
+
+        .upload-box {
+            padding: 30px;
+            border: 2px dashed #16a34a;
+            border-radius: 15px;
+            background: #f0fdf4;
+        }
+
+        input[type="file"] {
+            margin: 15px 0;
+        }
+
+        button {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            background: #16a34a;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #15803d;
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            background: #eff6ff;
+        }
+
+        .uploaded-image {
+            width: 100%;
+            max-width: 420px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+
+        .prediction {
+            color: #1d4ed8;
+            text-transform: capitalize;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #dbeafe;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Chordata Animal Classifier</h1>
+
+        <p class="subtitle">
+            Upload an animal image to classify it using transfer learning.
+        </p>
+
+        <div class="category-list">
+            <span class="category">Amphibian</span>
+            <span class="category">Bird</span>
+            <span class="category">Fish</span>
+            <span class="category">Mammal</span>
+            <span class="category">Reptile</span>
+        </div>
+
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+            class="upload-box"
+        >
+
+            <h3>Select an animal image</h3>
+
+            <input
+                type="file"
+                name="image"
+                accept=".jpg,.jpeg,.png"
+                required
+            >
+
+            <br>
+
+            <button type="submit">
+                Predict Category
+            </button>
+
+        </form>
+
+        {% if error %}
+
+            <div class="error">
+                {{ error }}
+            </div>
+
+        {% endif %}
+
+        {% if prediction %}
+
+            <div class="result">
+
+                <img
+                    src="{{ url_for(
+                        'static',
+                        filename=uploaded_image
+                    ) }}"
+                    alt="Uploaded animal"
+                    class="uploaded-image"
+                >
+
+                <h2>
+                    Prediction:
+                    <span class="prediction">
+                        {{ prediction }}
+                    </span>
+                </h2>
+
+                <h3>
+                    Confidence:
+                    {{ "%.2f"|format(confidence) }}%
+                </h3>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Animal Category</th>
+                            <th>Probability</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for class_name, probability
+                           in probabilities.items() %}
+
+                            <tr>
+                                <td>
+                                    {{ class_name|capitalize }}
+                                </td>
+
+                                <td>
+                                    {{ probability }}%
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
